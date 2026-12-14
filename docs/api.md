@@ -10,13 +10,13 @@ skygate serves the dashboard, REST API, WebSocket stream and metrics on `PORT` (
 |---|---|---|
 | `GET` | `/v1/flights` | Lists flights. Optional `status`, `origin` and `destination` query filters. |
 | `GET` | `/v1/flights/{id}` | Gets one flight. |
-| `GET` | `/v1/flights/{id}/position` | Gets a flight's current position. |
+| `GET` | `/v1/flights/{id}/position` | Gets a flight's current position. Returns `409` when the flight is not in the air. |
 | `POST` | `/v1/flights` | Creates a flight from `flightNumber`, `originCode`, `destinationCode` and `aircraftId`. |
 | `PATCH` | `/v1/flights/{id}/status` | Sets a flight's status. The simulator picks it up on the next tick. |
 | `GET` | `/v1/airports` | Lists airports. |
 | `GET` | `/v1/airports/{code}` | Gets one airport by IATA code. |
 
-A flight looks like this. `position` is present while a flight is in the air, and `delayMinutes` when it has been delayed.
+A flight looks like this. `gate` is present once boarding starts, `position` while a flight is in the air, and `delayMinutes` when it has been delayed.
 
 ```json
 {
@@ -28,6 +28,7 @@ A flight looks like this. `position` is present while a flight is in the air, an
   "status": "airborne",
   "scheduledDeparture": "2026-12-13T00:12:58Z",
   "scheduledArrival": "2026-12-13T00:15:01Z",
+  "gate": "D2",
   "position": { "lat": 21.4, "lon": -14.2, "heading": 221.6, "progress": 0.31 }
 }
 ```
@@ -73,7 +74,7 @@ Fault injection applies to every HTTP request, including the dashboard and WebSo
 | Method | Path | Body | Effect |
 |---|---|---|---|
 | `POST` | `/v1/chaos/delay` | `{"durationMs": 500}` | Adds latency to every request. `0` resets it. |
-| `POST` | `/v1/chaos/error-rate` | `{"rate": 0.2, "status": 503}` | Fails that fraction of requests with the given status. `0` resets it. |
+| `POST` | `/v1/chaos/error-rate` | `{"rate": 0.2, "status": 503}` | Fails that fraction of requests with the given status (default `500`). `0` resets it. |
 | `GET` | `/v1/chaos/panic` | | Crashes the process. Only enabled with `CHAOS_PANIC_ENABLED=true`. |
 
 ```bash
@@ -107,3 +108,7 @@ grpcurl -plaintext -import-path proto -proto ops/v1/ops.proto \
   -d '{"flight_id":"flt_3e2491bb","status":"cancelled"}' \
   localhost:9090 skygate.ops.v1.FlightOpsService/UpdateFlightStatus
 ```
+
+### gRPC-JSON transcoding
+
+`GetFlightStatus` carries a `google.api.http` annotation mapping it to `GET /v1/lookup/{flight_id}/status`. skygate has no REST handler for that path: it only works through a gateway with gRPC-JSON transcoding enabled, which makes it a ready-made transcoding demo.

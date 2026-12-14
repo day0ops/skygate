@@ -50,3 +50,16 @@ helm install skygate-v2 charts/skygate --set version=v2 --set color=green
 ```
 
 Because each replica simulates its own flights, a dashboard routed to a different release after a reconnect shows that release's operation.
+
+## CI and releases
+
+The [ci](../.github/workflows/ci.yml) workflow runs on every push and pull request. It checks `gofmt`, runs golangci-lint and the Go tests, runs the dashboard tests and fails if the committed build in `internal/web/static` is stale. On pushes to `main` it also builds the image and pushes it tagged `sha-<commit>`.
+
+To cut a release, run the [Release](../.github/workflows/release.yml) workflow from the Actions tab on `main` and pick a `patch`, `minor` or `major` bump. It tags the next version, creates a GitHub release with generated notes, builds the image with `BUILD_VERSION` set to the tag, pushes it and adds the image reference to the release notes.
+
+Images are pushed to Google Artifact Registry (`REGISTRY` and `REPO_PATH` in the workflows) using Workload Identity Federation. The repository needs two secrets:
+
+| Secret | Purpose |
+|---|---|
+| `WIF_PROVIDER` | Full resource name of the Workload Identity Provider. |
+| `WIF_SERVICE_ACCOUNT` | Service account allowed to push to the registry. |

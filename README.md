@@ -85,9 +85,9 @@ make run
 
 ## Documentation
 
-- [API reference](docs/api.md): REST endpoints, WebSocket stream, gRPC services and chaos fault injection.
+- [API reference](docs/api.md): REST endpoints, WebSocket stream, gRPC services, gRPC-JSON transcoding and chaos fault injection.
 - [Simulation](docs/simulation.md): flight lifecycle, timings, holding patterns, delays and cancellations.
-- [Deployment](docs/deployment.md): Docker image and Helm chart.
+- [Deployment](docs/deployment.md): Docker image, Helm chart, CI and releases.
 
 ## License
 

@@ -53,7 +53,10 @@ make run
 
 Open http://localhost:8080 for the dashboard. The REST API is on the same port and gRPC listens on `:9090`.
 
-The dashboard is served from the committed build in `internal/web/static`, so `make run` needs no Bun. After changing anything under `web/`, rebuild it before running:
+> [!TIP]
+> The dashboard is served from the committed build in `internal/web/static`, so `make run` needs no Bun.
+
+After changing anything under `web/`, rebuild it before running:
 
 ```bash
 make ui-build
@@ -66,11 +69,14 @@ make run
 |---|---|
 | `make build` | Builds all Go packages. |
 | `make test` | Runs the Go tests. |
-| `make ui-build` | Builds the dashboard into `internal/web/static`. CI fails if the committed build is stale. |
+| `make ui-build` | Builds the dashboard into `internal/web/static`. |
 | `make ui-test` | Runs the dashboard tests. |
 | `make proto` | Regenerates gRPC code from `proto/`. |
 | `make docker` | Builds the `skygate:dev` image. |
 | `make helm-lint` | Lints the Helm chart. |
+
+> [!IMPORTANT]
+> Commit the rebuilt `internal/web/static` alongside any change under `web/`. CI fails if the committed build is stale.
 
 ### Configuration
 

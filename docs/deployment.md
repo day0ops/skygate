@@ -1,6 +1,9 @@
 # Deployment
 
-skygate is a single stateless binary. All state is in memory, so a restart starts a fresh operation and every replica runs its own independent simulation.
+skygate is a single stateless binary.
+
+> [!IMPORTANT]
+> All state is in memory, so a restart starts a fresh operation and every replica runs its own independent simulation.
 
 ## Docker
 
@@ -49,7 +52,8 @@ helm install skygate-v1 charts/skygate --set version=v1 --set color=blue
 helm install skygate-v2 charts/skygate --set version=v2 --set color=green
 ```
 
-Because each replica simulates its own flights, a dashboard routed to a different release after a reconnect shows that release's operation.
+> [!NOTE]
+> Because each replica simulates its own flights, a dashboard routed to a different release after a reconnect shows that release's operation.
 
 ## CI and releases
 
@@ -57,7 +61,11 @@ The [ci](../.github/workflows/ci.yml) workflow runs on every push and pull reque
 
 To cut a release, run the [Release](../.github/workflows/release.yml) workflow from the Actions tab on `main` and pick a `patch`, `minor` or `major` bump. It tags the next version, creates a GitHub release with generated notes, builds the image with `BUILD_VERSION` set to the tag, pushes it and adds the image reference to the release notes.
 
-Images are pushed to Google Artifact Registry (`REGISTRY` and `REPO_PATH` in the workflows) using Workload Identity Federation. The repository needs two secrets:
+Images are pushed to Google Artifact Registry (`REGISTRY` and `REPO_PATH` in the workflows) using Workload Identity Federation.
+
+> [!IMPORTANT]
+> The repository needs these two secrets, or the push steps fail:
+
 
 | Secret | Purpose |
 |---|---|

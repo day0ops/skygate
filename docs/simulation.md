@@ -40,7 +40,10 @@ stateDiagram-v2
 | `holding` | One 12 s racetrack lap | `airborne` for the final approach. |
 | `landed`, `cancelled` | 8 s | Removed. |
 
-About 5% of all flights are cancelled. Hold and cancel decisions are derived from the flight ID, so they are stable for the life of a flight.
+About 5% of all flights are cancelled.
+
+> [!NOTE]
+> Hold and cancel decisions are derived from the flight ID, so they are stable for the life of a flight.
 
 ## Routes
 
@@ -50,11 +53,15 @@ Flights follow the great circle between airports, so long-haul routes curve towa
 
 A holding flight leaves its route at a fix 250 km before the destination (at least halfway along the route) and flies one lap of a right-hand racetrack: a turn, an outbound leg, a turn and an inbound leg back to the fix. It then returns to `airborne` and completes the approach. The racetrack has 800 km legs and a 220 km turn radius, scaled down on short routes.
 
-The lap takes a fixed 12 s, which is faster than cruise speed, so the pattern is large enough to see on a world map.
+> [!NOTE]
+> The lap takes a fixed 12 s, which is faster than cruise speed, so the pattern is large enough to see on a world map.
 
 ## Changing a flight through the API
 
-`PATCH /v1/flights/{id}/status` and the gRPC `UpdateFlightStatus` set a status directly. On its next tick the simulator notices the change, restarts that stage's timer and broadcasts the update, then carries on from there.
+`PATCH /v1/flights/{id}/status` and the gRPC `UpdateFlightStatus` set a status directly.
+
+> [!TIP]
+> Changes are not applied instantly. On its next tick (up to a second later) the simulator notices the change, restarts that stage's timer and broadcasts the update, then carries on from there.
 
 | Status set | Behaviour |
 |---|---|

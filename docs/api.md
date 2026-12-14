@@ -59,6 +59,9 @@ See [Simulation](simulation.md#changing-a-flight-through-the-api) for how each s
 | `GET` | `/v1/meta` | Returns `version`, `color` and `buildVersion`. The dashboard badge reads this, which makes canary routing visible. |
 | `GET` | `/v1/whoami` | Echoes every request header as received, to show exactly what the gateway forwarded. |
 
+> [!WARNING]
+> `/v1/whoami` echoes headers verbatim, including `Authorization` and cookies. Don't expose it publicly without a gateway policy in front of it.
+
 ### Health and metrics
 
 | Method | Path | Description |
@@ -69,7 +72,8 @@ See [Simulation](simulation.md#changing-a-flight-through-the-api) for how each s
 
 ### Chaos
 
-Fault injection applies to every HTTP request, including the dashboard and WebSocket upgrade, until it is reset. Health, metrics and the chaos endpoints themselves are exempt.
+> [!IMPORTANT]
+> Fault injection applies to every HTTP request, including the dashboard and WebSocket upgrade, until it is reset. Health, metrics and the chaos endpoints themselves are exempt.
 
 | Method | Path | Body | Effect |
 |---|---|---|---|
@@ -82,6 +86,9 @@ curl -X POST localhost:8080/v1/chaos/error-rate \
   -H 'Content-Type: application/json' -d '{"rate":0.2,"status":503}'
 ```
 
+> [!CAUTION]
+> `/v1/chaos/panic` takes the process down. Leave `CHAOS_PANIC_ENABLED` off anywhere you don't want a single request to restart the pod.
+
 ## WebSocket
 
 `GET /ws/flights` upgrades to a WebSocket. On connect it sends every current flight, then one message per flight change:
@@ -90,11 +97,15 @@ curl -X POST localhost:8080/v1/chaos/error-rate \
 { "type": "flight_update", "flight": { "id": "flt_3e2491bb", "status": "airborne", "...": "..." } }
 ```
 
-The server sends a fresh snapshot on every connection, so a client that reconnects should replace its local state, not merge into it.
+> [!IMPORTANT]
+> The server sends a fresh snapshot on every connection, so a client that reconnects should replace its local state, not merge into it.
 
 ## gRPC
 
-The services are defined in [`proto/`](../proto). Server reflection is not enabled, so pass the proto files to tools like [grpcurl](https://github.com/fullstorydev/grpcurl).
+The services are defined in [`proto/`](../proto).
+
+> [!NOTE]
+> Server reflection is not enabled, so pass the proto files to tools like [grpcurl](https://github.com/fullstorydev/grpcurl).
 
 | Service | RPC | Description |
 |---|---|---|
@@ -111,4 +122,7 @@ grpcurl -plaintext -import-path proto -proto ops/v1/ops.proto \
 
 ### gRPC-JSON transcoding
 
-`GetFlightStatus` carries a `google.api.http` annotation mapping it to `GET /v1/lookup/{flight_id}/status`. skygate has no REST handler for that path: it only works through a gateway with gRPC-JSON transcoding enabled, which makes it a ready-made transcoding demo.
+`GetFlightStatus` carries a `google.api.http` annotation mapping it to `GET /v1/lookup/{flight_id}/status`.
+
+> [!TIP]
+> skygate has no REST handler for that path: it only works through a gateway with gRPC-JSON transcoding enabled, which makes it a ready-made transcoding demo.

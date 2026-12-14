@@ -1,0 +1,47 @@
+:root,
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: var(--ocean);
+  --fg: #e6eef4;
+  --muted: #8aa0b2;
+  --panel: rgba(12, 22, 31, 0.72);
+  --panel-border: rgba(140, 170, 195, 0.16);
+  --apt: #ffffff;
+
+  --status-ground: #8aa0b2;
+  --status-airborne: #5ec8ff;
+  --status-amber: #ffb020;
+  --status-landed: #3ddc84;
+  --status-cancelled: #ff5a5f;
+
+  --ocean: #0e1a24;
+  --land: #1c2b38;
+  --coast: #2d4253;
+  --graticule: #16242f;
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
+  --fg: #0b2233;
+  --muted: #5b7080;
+  --panel: rgba(255, 255, 255, 0.78);
+  --panel-border: rgba(11, 34, 51, 0.12);
+  --apt: #0b2233;
+
+  --status-ground: #5b7080;
+  --status-airborne: #0b6fb8;
+  /* Dark enough for 4.5:1 pill text on the light panel. */
+  --status-amber: #9d5e00;
+  --status-landed: #097e35;
+  --status-cancelled: #d7261e;
+
+  --ocean: #dfe8ee;
+  --land: #fbfaf7;
+  --coast: #b8c6d0;
+  --graticule: #d2dde4;
+}
+
+:root {
+  --font-ui: "Inter", sans-serif;
+  --font-mono: "JetBrains Mono", monospace;
+}
